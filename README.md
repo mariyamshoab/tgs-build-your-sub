@@ -1,4 +1,4 @@
-# Build Your Sub — The Good Sub (concept)
+# Build Your Sub: The Good Sub (concept)
 
 An interactive, game-style menu concept for The Good Sub, Karachi.
 Customers build their sub by dragging ingredients onto the counter and watch it stack up in real time.
