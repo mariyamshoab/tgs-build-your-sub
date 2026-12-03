@@ -1,7 +1,7 @@
 # Build Your Sub: The Good Sub (concept)
 
 An interactive, game-style menu concept for The Good Sub, Karachi.
-Customers build their sub by dragging ingredients onto the counter and watch it stack up in real time.
+Customers build their sub by dragging ingredients onto the counter and watch it stack up in real time. https://mariyamshoab.github.io/tgs-build-your-sub/
 
 ## How it works
 1. Choose your bread
