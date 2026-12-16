@@ -135,6 +135,15 @@ button.mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 .ticket .total b{font-family:'Courier Prime',monospace;font-weight:700;font-size:26px;color:#111}
 .tk-foot{text-align:center;font-size:12.5px;white-space:nowrap;margin:10px 0 8px}
 .tk-bar{height:44px;margin:0 18px 4px;background:repeating-linear-gradient(90deg,#141414 0 2px,transparent 2px 4px,#141414 4px 5px,transparent 5px 8px,#141414 8px 11px,transparent 11px 12px,#141414 12px 13px,transparent 13px 16px)}
+@media (min-width:1101px){
+ html,body{height:100%}
+ main{height:100vh;box-sizing:border-box;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+ .tray{overflow:auto;min-height:0}
+ .counter{display:flex;flex-direction:column;min-height:0}
+ .stage-wrap{flex:1 1 auto;min-height:0}
+ #stage{height:100%}
+ .ticket{align-self:start}
+}
 @media (max-width:1100px){
  main{grid-template-columns:1fr;padding:12px}
  .counter{order:-1;position:sticky;top:0;z-index:5}
@@ -181,6 +190,7 @@ button.mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
  .ticket.open{max-height:70vh;overflow:auto}
  .ticket h3{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0 0 6px;font-size:15px;letter-spacing:.14em;text-align:left}
  .ticket::after{display:none}
+ .ticket:not(.open) .tk-meta{visibility:hidden}
  .ticket .tk-mini{font-family:'Courier Prime',monospace;font-weight:700;letter-spacing:0;text-transform:none;color:#141414;font-size:16px}
  .ticket{border-radius:10px}
  .tk-mini{display:inline;margin-left:auto;font-family:'Lilita One';font-weight:400;color:var(--green)}
@@ -385,16 +395,25 @@ function breadTop(b,x0,x1,y,h,seedN=26){const m=(x0+x1)/2,w=x1-x0,r=rng(hash(b.i
  return s}
 function sauceSVG(o,x0,x1,y,k,anim,ph=0){const st=16*k;let d=`M${f(x0+12+(ph?st/2:0))},${f(y)}`,up=ph?0:1;for(let x=x0+12;x<x1-12;x+=st){d+=` Q${f(x+st/2)},${f(y+(up?-7:7)*k)} ${f(Math.min(x+st,x1-12))},${f(y)}`;up^=1}const len=Math.round((x1-x0)*1.6);
  return `<path d="${d}" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="${f(6*k+1.4)}" stroke-linecap="round" ${anim?`class="dz" style="--len:${len};stroke-dasharray:${len}"`:''}/><path d="${d}" fill="none" stroke="${o.color}" stroke-width="${f(5*k+1)}" stroke-linecap="round" ${anim?`class="dz" style="--len:${len};stroke-dasharray:${len}"`:''}/>`}
-function bottleSVG(o){return `<svg viewBox="0 0 100 80"><path d="M44,16 L47,3 L53,3 L56,16Z" fill="#fff" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><rect x="34" y="14" width="32" height="62" rx="10" fill="${o.color}" stroke="#2A1E14" stroke-width="2.5"/><rect x="37" y="34" width="26" height="22" rx="4" fill="#FFFFFF" stroke="#2A1E14" stroke-width="1.5"/><text x="50" y="47" font-size="10" text-anchor="middle" font-family="Lilita One" fill="#141414">TGS</text><text x="50" y="53.5" font-size="4.6" text-anchor="middle" font-family="Nunito" font-weight="800" fill="#2A1E14">${esc(o.name.toUpperCase()).slice(0,14)}</text><rect x="38" y="18" width="5" height="14" rx="2.5" fill="#fff" opacity=".35"/></svg>`}
+function bottleSVG(o){const L=o.name.toUpperCase().replace(/^TGS /,'').split(' ');return `<svg viewBox="0 0 100 80"><path d="M44,16 L47,3 L53,3 L56,16Z" fill="#fff" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><rect x="34" y="14" width="32" height="62" rx="10" fill="${o.color}" stroke="#2A1E14" stroke-width="2.5"/><rect x="37" y="34" width="26" height="22" rx="4" fill="#FFFFFF" stroke="#2A1E14" stroke-width="1.5"/><text x="50" y="${L.length>1?44:47}" font-size="10" text-anchor="middle" font-family="Lilita One" fill="#141414">TGS</text>${L.map((w,i)=>`<text x="50" y="${L.length>1?49.4+i*4.1:53.5}" font-size="${f(Math.min(L.length>1?3.9:4.6,21/(w.length*.72)))}" text-anchor="middle" font-family="Nunito" font-weight="800" fill="#2A1E14">${esc(w)}</text>`).join('')}<rect x="38" y="18" width="5" height="14" rx="2.5" fill="#fff" opacity=".35"/></svg>`}
+function curly(x,y,a,len,R,w){const turns=len/(R*1.6),n=Math.ceil(turns*14),ca=Math.cos(a),sa=Math.sin(a);let d='';for(let i=0;i<=n;i++){const t=i/n*turns*6.283,s=i/n*len,ox=R*Math.cos(t),oy=R*.55*Math.sin(t);d+=(i?' L':'M')+f(x+sa*s+ca*ox+sa*oy)+','+f(y-ca*s+sa*ox-ca*oy)}const p=(c,w2,o)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${f(w2)}" stroke-linecap="round" stroke-linejoin="round"${o?` opacity="${o}"`:''}/>`;return p('#A8661A',w+2.4)+p('#F2B53A',w)+p('#FFE08A',w*.35,.7)}
+function tender(cx,cy,L,W,a,r){let d='';for(let q=0;q<18;q++){const t=q/18*6.283,c=Math.cos(t),sn=Math.sin(t),tp=1-.25*Math.max(0,c),rx=L/2*(.9+r()*.14),ry=W/2*tp*(.82+r()*.3);d+=(q?' L':'M')+f(cx+c*rx)+','+f(cy+sn*ry)}let sp='';for(let i=0;i<9;i++)sp+=`<circle cx="${f(cx+(r()-.5)*L*.8)}" cy="${f(cy+(r()-.5)*W*.6)}" r="${f(W*(.05+r()*.05))}" fill="${r()>.5?'#FBE0A0':'#9C5A14'}" opacity=".85"/>`;return `<g transform="rotate(${f(a)} ${f(cx)} ${f(cy)})"><path d="${d}Z" fill="url(#crG)" stroke="#8A4E10" stroke-width="1.4" stroke-linejoin="round"/>${sp}</g>`}
+function canSVG(o,sw){let a='';
+ if(o.id==='pepsi')a=`<circle cx="50" cy="52" r="13.4" fill="#fff"/><path d="M38,52 A12,12 0 0 1 62,52 Q56,47 50,51 Q44,55 38,52Z" fill="#E32934"/><path d="M38,52 Q44,57 50,53 Q56,49 62,52 A12,12 0 0 1 38,52Z" fill="#004B93"/><text x="50" y="80" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="9" fill="#fff">pepsi</text>`;
+ else if(o.id==='7up')a=`${[[40,34,1.4],[60,40,1],[44,84,1.2],[58,78,1.6],[40,72,.9]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".45"/>`).join('')}<text x="41" y="62" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#fff">7</text><circle cx="47.2" cy="56.5" r="2.4" fill="#E32934"/><text x="57.5" y="62" text-anchor="middle" font-family="Lilita One" font-size="13" fill="#fff">UP</text>`;
+ else if(o.id==='mirinda')a=`<circle cx="50" cy="48" r="10" fill="#FFB23F" stroke="#FFE8B0" stroke-width="1.6"/>${[0,1,2,3,4,5].map(i=>`<path d="M50,48 L${f(50+Math.cos(i*1.047)*8)},${f(48+Math.sin(i*1.047)*8)}" stroke="#FFE8B0" stroke-width=".9"/>`).join('')}<path d="M52,38 Q60,30 64,36 Q58,41 52,38Z" fill="#2E9E3A"/><text x="50" y="74" text-anchor="middle" font-family="Lilita One" font-size="9" fill="#fff" stroke="#1F6E2A" stroke-width="1.6" paint-order="stroke">Mirinda</text>`;
+ else a=`<text x="0" y="0" transform="translate(56 58) rotate(-90)" text-anchor="middle" font-family="Lilita One" font-size="12" fill="#fff">${o.label||''}</text>`;
+ return `<rect x="31" y="20" width="38" height="76" rx="7" fill="${o.c1}" stroke="#2A1E14" stroke-width="${sw}"/>${a}<ellipse cx="50" cy="22" rx="17" ry="4" fill="#D7D7D7" stroke="#2A1E14" stroke-width="${sw*.8}"/><rect x="34.5" y="28" width="3.5" height="62" rx="1.75" fill="#fff" opacity=".3"/>`}
 function sideSVG(o){
- if(o.type==='fries'){let s='';const r=rng(7);for(let i=0;i<11;i++){const x=30+i*4+r()*3,a=f(r()*24-12);s+=`<rect x="${f(x)}" y="${f(12+r()*12)}" width="7" height="44" rx="2" fill="${i%2?'#F5C242':'#E8AE2C'}" stroke="#A8761A" stroke-width="1.2" transform="rotate(${a} ${f(x)} 50)"/>`}
+ if(o.type==='fries'){let s='';const r=rng(7);s=`<path d="M24,46 Q50,37 76,46Z" fill="#8E1610" stroke="#2A1E14" stroke-width="2" stroke-linejoin="round"/>`;for(let i=0;i<6;i++){s+=curly(32.5+i*6.6+r()*1.5,58-r()*4,(i-2.5)*.09,34+r()*9,4,3)}
   return s+`<path d="M24,46 L76,46 L69,96 L31,96Z" fill="#D7261E" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><text x="50" y="76" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#FFFFFF">TGS</text>`}
- if(o.type==='basket'){let s='';const r=rng(3);for(let i=0;i<5;i++){const x=24+i*11,a=f(r()*36-18);s+=`<rect x="${x}" y="${f(26+r()*8)}" width="12" height="34" rx="6" fill="#D9952F" stroke="#8A4E10" stroke-width="1.5" transform="rotate(${a} ${x+6} 50)"/>`}
+ if(o.type==='basket'){let s='';const r=rng(3);for(let i=0;i<5;i++){const x=24+i*11;s+=tender(x+6,f(40+r()*8),38,14,90+r()*36-18,r)}
   return s+`<path d="M14,52 L86,52 L78,94 L22,94Z" fill="#141414" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><path d="M14,52 L86,52 L82,60 L18,60Z" fill="#FFFFFF" stroke="#2A1E14" stroke-width="1.5"/><text x="50" y="84" text-anchor="middle" font-family="Lilita One" font-size="13" fill="#FFFFFF">STRIPS</text>`}
- if(o.type==='cookie'){const r=rng(hash(o.id));let s=`<circle cx="50" cy="60" r="33" fill="${o.c1}" stroke="#2A1E14" stroke-width="2.5"/>`;for(let i=0;i<9;i++){const a=r()*6.28,d=r()*24;s+=`<ellipse cx="${f(50+Math.cos(a)*d)}" cy="${f(60+Math.sin(a)*d)}" rx="${f(3+r()*2)}" ry="${f(2.5+r()*1.5)}" fill="${o.c2}"/>`}return s}
- if(o.type==='can')return `<rect x="31" y="20" width="38" height="76" rx="7" fill="${o.c1}" stroke="#2A1E14" stroke-width="2.5"/><ellipse cx="50" cy="22" rx="17" ry="4" fill="#D7D7D7" stroke="#2A1E14" stroke-width="2"/><rect x="35" y="30" width="5" height="58" rx="2.5" fill="#fff" opacity=".3"/><text x="0" y="0" transform="translate(56 58) rotate(-90)" text-anchor="middle" font-family="Lilita One" font-size="12" fill="#fff">${o.label}</text>`;
- if(o.type==='bottle')return `<path d="M43,8 L57,8 L57,18 Q66,24 66,36 L66,92 Q66,96 62,96 L38,96 Q34,96 34,92 L34,36 Q34,24 43,18Z" fill="#CFE8F7" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><rect x="42" y="3" width="16" height="8" rx="2" fill="#1E5FA8" stroke="#2A1E14" stroke-width="2"/><rect x="34" y="50" width="32" height="22" fill="#1E5FA8"/><text x="50" y="65" text-anchor="middle" font-family="Lilita One" font-size="8" fill="#fff">WATER</text>`;
+ if(o.type==='cookie'){const r=rng(hash(o.id));let s=`<circle cx="50" cy="60" r="33" fill="${o.c1}" stroke="#2A1E14" stroke-width="2.5"/>`;for(let i=0;i<9;i++){const a=i*2.4+r()*.5,d=Math.sqrt((i+.5)/9)*24;s+=`<ellipse cx="${f(50+Math.cos(a)*d)}" cy="${f(60+Math.sin(a)*d)}" rx="${f(3+r()*2)}" ry="${f(2.5+r()*1.5)}" fill="${o.c2}"/>`}return s}
+ if(o.type==='can')return canSVG(o,2.5);
+ if(o.type==='bottle')return `<path d="M43,8 L57,8 L57,18 Q66,24 66,36 L66,92 Q66,96 62,96 L38,96 Q34,96 34,92 L34,36 Q34,24 43,18Z" fill="#CFE8F7" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><rect x="42" y="3" width="16" height="8" rx="2" fill="#1E5FA8" stroke="#2A1E14" stroke-width="2"/><rect x="34" y="46" width="32" height="30" fill="#FFFFFF"/><circle cx="50" cy="53" r="3.2" fill="#F28C28"/><path d="M36,62 L43,55 L47,58 L53,51 L64,62Z" fill="#1E6FC0"/><path d="M51,53 L53,51 L55,53 L53,54Z" fill="#fff"/><text x="50" y="69" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="5.6" textLength="26" lengthAdjust="spacingAndGlyphs" fill="#0B4A9E">AQUAFINA</text><rect x="34" y="71" width="32" height="3" fill="#1E6FC0"/>`;
  return ''}
+
 
 function icon(o,kind){
  if(kind==='bread')return `<svg viewBox="0 0 100 70">${breadTop(o,10,90,56,34,10)}<rect x="10" y="54" width="80" height="9" rx="4.5" fill="${o.crust}"/></svg>`;
@@ -417,15 +436,15 @@ function subLayers(x0=70,x1=590,base=205,opt={}){
 
 const SX0=40,SX1=440;
 function sideItem(o){
- if(o.type==='fries'){let s='';const r=rng(7);for(let i=0;i<13;i++){const x=12+i*5.4+r()*3,a=f(r()*22-11),top=-118+r()*16;s+=`<rect x="${f(x)}" y="${f(top)}" width="7" height="58" rx="2" fill="url(#friesG)" stroke="#A8761A" stroke-width="1.1" transform="rotate(${a} ${f(x+3)} -60)"/>`}
+ if(o.type==='fries'){let s='';const r=rng(7);s=`<path d="M2,-74 Q46,-90 90,-74Z" fill="#8E1610" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/>`;for(let i=0;i<8;i++){s+=curly(17+i*8.4+r()*2,-60-r()*6,(i-3.5)*.06+r()*.08-.04,46+r()*20,6,4.2)}
   return{w:92,svg:s+`<path d="M2,-74 L90,-74 L78,0 L14,0Z" fill="#D7261E" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><path d="M2,-74 Q46,-58 90,-74" fill="none" stroke="#2A1E14" stroke-width="2"/><text x="46" y="-26" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#FFFFFF">TGS</text>`}}
- if(o.type==='basket'){let s='';const r=rng(3);for(let i=0;i<6;i++){const x=14+i*15,a=f(r()*40-20);s+=`<rect x="${x}" y="${f(-96+r()*10)}" width="15" height="48" rx="7.5" fill="#D9952F" stroke="#8A4E10" stroke-width="1.5" transform="rotate(${a} ${x+7} -50)"/><circle cx="${x+5}" cy="${f(-84+r()*20)}" r="1.6" fill="#A8661A"/>`}
+ if(o.type==='basket'){let s='';const r=rng(3);for(let i=0;i<6;i++){const x=14+i*15;s+=tender(x+7.5,f(-70+r()*10),54,18,90+r()*40-20,r)}
   return{w:116,svg:s+`<path d="M2,-56 L114,-56 L102,0 L14,0Z" fill="#141414" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><path d="M2,-56 L114,-56 L110,-46 L6,-46Z" fill="#FFFFFF" stroke="#2A1E14" stroke-width="1.5"/><text x="58" y="-16" text-anchor="middle" font-family="Lilita One" font-size="15" fill="#FFFFFF">STRIPS</text>`}}
- if(o.type==='can')return{w:66,svg:`<rect x="2" y="-126" width="62" height="126" rx="9" fill="${o.c1}" stroke="#2A1E14" stroke-width="2.5"/><path d="M2,-112 H64 M2,-12 H64" stroke="#2A1E14" stroke-width="1.5" opacity=".5"/><ellipse cx="33" cy="-124" rx="27" ry="5" fill="#D7D7D7" stroke="#2A1E14" stroke-width="2"/><rect x="9" y="-104" width="7" height="86" rx="3.5" fill="#fff" opacity=".3"/><text x="0" y="0" transform="translate(40 -62) rotate(-90)" text-anchor="middle" font-family="Lilita One" font-size="17" fill="#fff">${o.label}</text>`};
- if(o.type==='bottle')return{w:58,svg:`<path d="M20,-176 L38,-176 L38,-160 Q54,-150 54,-130 L54,-6 Q54,0 48,0 L10,0 Q4,0 4,-6 L4,-130 Q4,-150 20,-160Z" fill="#CFE8F7" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><rect x="18" y="-186" width="22" height="12" rx="2" fill="#1E5FA8" stroke="#2A1E14" stroke-width="2"/><rect x="4" y="-96" width="50" height="34" fill="#1E5FA8"/><text x="29" y="-74" text-anchor="middle" font-family="Lilita One" font-size="11" fill="#fff">WATER</text><rect x="10" y="-140" width="6" height="40" rx="3" fill="#fff" opacity=".5"/>`};
+ if(o.type==='can')return{w:66,svg:`<g transform="translate(2,-126) scale(1.632,1.658) translate(-31,-20)">${canSVG(o,1.5)}</g>`};
+ if(o.type==='bottle')return{w:58,svg:`<path d="M20,-176 L38,-176 L38,-160 Q54,-150 54,-130 L54,-6 Q54,0 48,0 L10,0 Q4,0 4,-6 L4,-130 Q4,-150 20,-160Z" fill="#CFE8F7" stroke="#2A1E14" stroke-width="2.5" stroke-linejoin="round"/><rect x="18" y="-186" width="22" height="12" rx="2" fill="#1E5FA8" stroke="#2A1E14" stroke-width="2"/><rect x="4" y="-100" width="50" height="42" fill="#FFFFFF"/><circle cx="28" cy="-89" r="5" fill="#F28C28"/><path d="M7,-72 L19,-84 L25,-79 L33,-89 L51,-72Z" fill="#1E6FC0"/><path d="M30,-85 L33,-89 L36,-85 L33,-83Z" fill="#fff"/><text x="29" y="-63" text-anchor="middle" font-family="Nunito" font-weight="800" font-size="8.5" textLength="42" lengthAdjust="spacingAndGlyphs" fill="#0B4A9E">AQUAFINA</text><rect x="4" y="-60" width="50" height="3" fill="#1E6FC0"/><rect x="10" y="-140" width="6" height="40" rx="3" fill="#fff" opacity=".5"/>`};
  return{w:0,svg:''}}
 function cookieStack(list,animLast){const n=list.length,show=Math.min(n,14);let s=`<ellipse cx="56" cy="-5" rx="56" ry="9" fill="#FFFFFF" stroke="#2A1E14" stroke-width="2.5"/>`;
- for(let i=0;i<show;i++){const o=SD[list[i]],y=-16-i*13,r=rng(i+7),dx=r()*6-3;const g=`<ellipse cx="${f(56+dx)}" cy="${y+6}" rx="44" ry="9" fill="${o.c1}" stroke="#2A1E14" stroke-width="2"/><ellipse cx="${f(56+dx)}" cy="${y}" rx="44" ry="9" fill="${o.c1}" stroke="#2A1E14" stroke-width="2"/>${[0,1,2,3].map(()=>`<ellipse cx="${f(26+dx+r()*60)}" cy="${f(y-3+r()*6)}" rx="3.2" ry="1.8" fill="${o.c2}"/>`).join('')}`;
+ for(let i=0;i<show;i++){const o=SD[list[i]],y=-16-i*13,r=rng(i+7),dx=r()*6-3;const g=`<ellipse cx="${f(56+dx)}" cy="${y+6}" rx="44" ry="9" fill="${o.c1}" stroke="#2A1E14" stroke-width="2"/><ellipse cx="${f(56+dx)}" cy="${y}" rx="44" ry="9" fill="${o.c1}" stroke="#2A1E14" stroke-width="2"/>${[-32,-19,-6,7,20,33].map((ox,j)=>`<ellipse cx="${f(56+dx+ox+r()*4-2)}" cy="${f(y+(j%2?2.5:-3)+r()*1.5)}" rx="3.2" ry="1.8" fill="${o.c2}"/>`).join('')}`;
   s+=`<g${animLast&&i===show-1?' class="drop"':''}>${g}</g>`}
  if(n>show)s+=`<text x="56" y="${-24-show*13}" text-anchor="middle" font-family="Lilita One" font-size="18" fill="#2A1E14">×${n}</text>`;
  return{w:112,svg:s}}
@@ -445,13 +464,13 @@ function setVB(t){const st=$('#stage');if(!VB){VB=t.slice();st.setAttribute('vie
  if(t.every((v,i)=>v===VB[i]))return;const from=VB.slice(),t0=performance.now();cancelAnimationFrame(vbRaf);
  const step=now=>{const k=Math.min(1,(now-t0)/600),e=1-Math.pow(1-k,3);VB=from.map((v,i)=>v+(t[i]-v)*e);st.setAttribute('viewBox',VB.map(v=>v.toFixed(1)).join(' '));if(k<1)vbRaf=requestAnimationFrame(step)};vbRaf=requestAnimationFrame(step)}
 function renderStage(){
- const st=$('#stage'),compact=st.clientWidth>0&&st.clientWidth<700;st.setAttribute('preserveAspectRatio',compact?'xMidYMax meet':'xMidYMid meet');
+ const st=$('#stage'),compact=st.clientWidth>0&&st.clientWidth<700;st.setAttribute('preserveAspectRatio','xMidYMax meet');
  if(!$('#subG')){st.innerHTML=`<defs>
  <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BEC3"/><stop offset=".55" stop-color="#DADDE0"/><stop offset="1" stop-color="#C3C7CB"/></linearGradient>
  <pattern id="brush" width="400" height="3" patternUnits="userSpaceOnUse"><rect width="400" height="1" fill="#fff" opacity=".18"/><rect y="1" width="400" height="1" fill="#000" opacity=".035"/><rect x="120" y="2" width="180" height="1" fill="#fff" opacity=".12"/></pattern>
  <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".28"/><stop offset=".55" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
  <linearGradient id="topG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DA3A9"/><stop offset=".25" stop-color="#E3E6E9"/><stop offset="1" stop-color="#C2C7CC"/></linearGradient>
- <linearGradient id="faceG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F4F6F7"/><stop offset=".08" stop-color="#A9AEB3"/><stop offset=".5" stop-color="#7D838A"/><stop offset="1" stop-color="#5E646A"/></linearGradient>
+ <linearGradient id="faceG" gradientUnits="userSpaceOnUse" x1="0" y1="334" x2="0" y2="440"><stop offset="0" stop-color="#F4F6F7"/><stop offset=".08" stop-color="#A9AEB3"/><stop offset=".5" stop-color="#7D838A"/><stop offset="1" stop-color="#5E646A"/></linearGradient>
  <radialGradient id="pool" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".32"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
  </defs>
  <rect x="-3000" y="-3000" width="7000" height="3300" fill="url(#wallG)"/>
@@ -470,7 +489,7 @@ function renderStage(){
  <path d="M${SX0+4},266 H${SX1-20} M${SX0+30},276 H${SX1-50}" stroke="#A8703A" stroke-width="2" stroke-linecap="round"/>
  <g transform="translate(0,5)">${sub.svg}</g>`;
  if(S.wrapped)s+=paper(sub.top,SX0-24,SX1+24);
- setVB(compact?(toSide?[0,40,900,290]:[190,70,520,230]):(toSide?[10,24,880,371.6]:[130,52,640,270.2]));
+ setVB(compact?(toSide?[0,40,900,290]:[190,70,520,230]):(toSide?[10,0,880,372]:[180,40,540,330]));
  const subG=$('#subG');subG.innerHTML=s;subG.style.transform=`translateX(${toSide?0:450-(SX0+SX1)/2}px)`;
  let sd='';if(!hasSides&&S.level===5)sd+=`<rect x="482" y="150" width="400" height="140" rx="16" fill="none" stroke="#2A1E14" stroke-width="2.5" stroke-dasharray="10 8" opacity=".4"/><text x="682" y="226" text-anchor="middle" font-family="Lilita One" font-size="20" fill="#2A1E14" opacity=".45">Sides go here</text>`;
  sd+=sidesSVG();const sideG=$('#sideG');sideG.innerHTML=sd;sideG.style.opacity=toSide?1:0;sideG.style.transitionDelay=toSide?'.3s':'0s'}
