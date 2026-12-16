@@ -133,11 +133,12 @@ button.mode:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
 .ticket .total{border-top:3px double #111;border-bottom:2px dashed #555;padding:10px 0 8px}
 .ticket .total span{font-family:'Courier Prime',monospace;font-weight:700;letter-spacing:.02em;font-size:24px}
 .ticket .total b{font-family:'Courier Prime',monospace;font-weight:700;font-size:26px;color:#111}
-.tk-foot{text-align:center;font-size:12.5px;white-space:nowrap;margin:10px 0 8px}
+.tk-foot{text-align:center;font-size:12.5px;margin:10px 0 8px}
 .tk-bar{height:44px;margin:0 18px 4px;background:repeating-linear-gradient(90deg,#141414 0 2px,transparent 2px 4px,#141414 4px 5px,transparent 5px 8px,#141414 8px 11px,transparent 11px 12px,#141414 12px 13px,transparent 13px 16px)}
 @media (min-width:1101px){
  html,body{height:100%}
- main{height:100vh;box-sizing:border-box;align-items:stretch;grid-template-rows:minmax(0,1fr)}
+ main{height:100vh;box-sizing:border-box;align-items:stretch;grid-template-rows:minmax(0,1fr);max-width:none;grid-template-columns:clamp(250px,19vw,330px) minmax(0,1fr) clamp(260px,18vw,320px)}
+ .c-head .tt{font-size:30px}
  .tray{overflow:auto;min-height:0}
  .counter{display:flex;flex-direction:column;min-height:0}
  .stage-wrap{flex:1 1 auto;min-height:0}
@@ -464,7 +465,7 @@ function setVB(t){const st=$('#stage');if(!VB){VB=t.slice();st.setAttribute('vie
  if(t.every((v,i)=>v===VB[i]))return;const from=VB.slice(),t0=performance.now();cancelAnimationFrame(vbRaf);
  const step=now=>{const k=Math.min(1,(now-t0)/600),e=1-Math.pow(1-k,3);VB=from.map((v,i)=>v+(t[i]-v)*e);st.setAttribute('viewBox',VB.map(v=>v.toFixed(1)).join(' '));if(k<1)vbRaf=requestAnimationFrame(step)};vbRaf=requestAnimationFrame(step)}
 function renderStage(){
- const st=$('#stage'),compact=st.clientWidth>0&&st.clientWidth<700;st.setAttribute('preserveAspectRatio','xMidYMax meet');
+ const st=$('#stage'),compact=st.clientWidth>0&&st.clientWidth<700;st.setAttribute('preserveAspectRatio',compact?'xMidYMax meet':'xMidYMid meet');
  if(!$('#subG')){st.innerHTML=`<defs>
  <linearGradient id="wallG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9BEC3"/><stop offset=".55" stop-color="#DADDE0"/><stop offset="1" stop-color="#C3C7CB"/></linearGradient>
  <pattern id="brush" width="400" height="3" patternUnits="userSpaceOnUse"><rect width="400" height="1" fill="#fff" opacity=".18"/><rect y="1" width="400" height="1" fill="#000" opacity=".035"/><rect x="120" y="2" width="180" height="1" fill="#fff" opacity=".12"/></pattern>
@@ -489,7 +490,7 @@ function renderStage(){
  <path d="M${SX0+4},266 H${SX1-20} M${SX0+30},276 H${SX1-50}" stroke="#A8703A" stroke-width="2" stroke-linecap="round"/>
  <g transform="translate(0,5)">${sub.svg}</g>`;
  if(S.wrapped)s+=paper(sub.top,SX0-24,SX1+24);
- setVB(compact?(toSide?[0,40,900,290]:[190,70,520,230]):(toSide?[10,0,880,372]:[180,40,540,330]));
+ setVB(compact?(toSide?[0,40,900,290]:[190,70,520,230]):(toSide?[10,40,880,330]:[200,60,500,290]));
  const subG=$('#subG');subG.innerHTML=s;subG.style.transform=`translateX(${toSide?0:450-(SX0+SX1)/2}px)`;
  let sd='';if(!hasSides&&S.level===5)sd+=`<rect x="482" y="150" width="400" height="140" rx="16" fill="none" stroke="#2A1E14" stroke-width="2.5" stroke-dasharray="10 8" opacity=".4"/><text x="682" y="226" text-anchor="middle" font-family="Lilita One" font-size="20" fill="#2A1E14" opacity=".45">Sides go here</text>`;
  sd+=sidesSVG();const sideG=$('#sideG');sideG.innerHTML=sd;sideG.style.opacity=toSide?1:0;sideG.style.transitionDelay=toSide?'.3s':'0s'}
